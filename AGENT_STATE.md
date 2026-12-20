@@ -1,8 +1,12 @@
 # ASTRAVA Agent State (authoritative recovery snapshot)
 
 **Owner:** Claude orchestrator (`astrava_orchestrator`). Agy writes only between the `AGY-CHECKPOINT` markers in section 13.
-**Schema:** 1 · **Checkpoint:** CP-010 · **Written:** 2026-11-08 +0700 · **Mission:** M1.5-2a ACCEPTED; 2b preparation proposal delivered; STOP before 2b
+**Schema:** 1 · **Checkpoint:** CP-011 · **Written:** 2026-11-08 +0700 · **Mission:** M1.5-2b IMPLEMENTED + VERIFIED (pending acceptance); STOP before M1.5-2c
 **Checkpoint commit (base):** `28eea99dd6f91066e531119e8b5af8a99d95827a` (M1.5-1c). **Expected HEAD:** that commit, or a docs-only descendant that contains this file (the CP-008 documentation commit, once the operator approves it). Verify with `git log --oneline 28eea99..HEAD` (empty, or only docs/recovery commits). Any product-code change after `28eea99` means this file is STALE: run `AGENT_PROTOCOL.md` section 6.
+
+## 0. CP-011 (latest)
+- **M1.5-2b IMPLEMENTED AND VERIFIED, pending operator acceptance** (2026-12-20, operator "you have the call"). Docker Engine backend behind the broker, hardened container, production image `astrava-worker:2b` (`sha256:08121a16…7564`), `worker_images/images.lock`, Trivy gate PASS (0 fixable CRITICAL/HIGH; 2 unfixed CRITICAL and 15 unfixed HIGH packages pending operator decision). Full backend suite 1128 passed. Report: `docs/V1_5_M1_5_2B_ACCEPTANCE_REPORT.md`.
+- **Not authorized:** M1.5-2c, H1 change, Tier B, credentials, billable API. Docker/Postgres facts in section 0 CP-010 below are still valid except where CP-011 says otherwise.
 
 ## 0. CP-010 (latest; CP-009 below is historical and unchanged)
 - **Operator ACCEPTED M1.5-2a** (2026-11-08): commit `f4fd0a30f128f8a1db2b0e032d4eb110f935b5c3`; checkpoint commit `b2b950b`; documentation commit `5cfdea5`. Evidence: 1,075 backend tests passing (0 skips); four process-level scenarios J1-J4; mutation 40 mutants, all killed after 7 initial survivors; Agy ACCEPT WITH CHANGES (fixed). **Open limitations/debt kept:** fake backend only; tier A dev-only and not a boundary, tier B not built; worktree artifact retrieval limit; intermediate-directory TOCTOU; other repo-local Git config; tracked-files-only dirty check; host-side repo parsing/verification; D1 BLOCKED; D5 UNVERIFIED; SD-07; at-least-once provider invocation; Docker file sharing and Postgres `0.0.0.0:5433` UNCHANGED.

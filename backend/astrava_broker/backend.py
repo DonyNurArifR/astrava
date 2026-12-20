@@ -60,8 +60,22 @@ class WorkerRecord:
     sim_files: dict[str, str] = field(default_factory=dict)
 
 
+class BackendUnavailable(Exception):
+    """The runtime cannot be reached or misbehaved. Maps to RUNTIME_UNAVAILABLE (fail closed)."""
+
+
+class BackendRefused(Exception):
+    """A request the backend will not carry out (for example an unsupported input). Maps to INVALID."""
+
+
+class BackendConflict(Exception):
+    """A runtime-level name or state conflict. Maps to CONFLICT."""
+
+
 class WorkerBackend(Protocol):
     name: str
+
+    def reconcile(self) -> int: ...
 
     def create(self, rec: WorkerRecord, job: str) -> None: ...
     def start(self, worker_run_id: str, now: float) -> WorkerRecord: ...
@@ -81,6 +95,9 @@ class FakeBackend:
     """Deterministic simulation. Selected only via ASTRAVA_BROKER_BACKEND=fake."""
 
     name = "fake"
+
+    def reconcile(self) -> int:
+        return 0  # nothing outside the ledger exists for the fake backend
 
     def __init__(self, state_dir: Path) -> None:
         self._lock = threading.Lock()

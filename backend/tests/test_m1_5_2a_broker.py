@@ -326,10 +326,21 @@ def test_server_refuses_non_fake_backend_and_unsafe_keys(tmp_path):
         "ASTRAVA_BROKER_KEY_FILE": str(tmp_path / "k"),
         "ASTRAVA_BROKER_STATE_DIR": str(tmp_path / "st"),
     }
-    for backend in ("docker", "", "podman"):
+    for backend in ("", "podman", "Fake"):
         with pytest.raises(BrokerConfigError):
             BrokerConfig.from_env({**base, "ASTRAVA_BROKER_BACKEND": backend})
     BrokerConfig.from_env({**base, "ASTRAVA_BROKER_BACKEND": "fake"})
+    # docker is accepted only with its three paths (M1.5-2b); missing paths fail closed.
+    with pytest.raises(BrokerConfigError):
+        BrokerConfig.from_env({**base, "ASTRAVA_BROKER_BACKEND": "docker"})
+    docker_env = {
+        **base,
+        "ASTRAVA_BROKER_BACKEND": "docker",
+        "ASTRAVA_BROKER_DOCKER_SOCKET": str(tmp_path / "d.sock"),
+        "ASTRAVA_BROKER_IMAGE_LOCK": str(tmp_path / "images.lock"),
+        "ASTRAVA_BROKER_SECCOMP_PROFILE": str(tmp_path / "s.json"),
+    }
+    assert BrokerConfig.from_env(docker_env).backend == "docker"
 
     key = tmp_path / "k"
     key.write_bytes(b"s" * 40)

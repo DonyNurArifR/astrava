@@ -17,9 +17,11 @@ import sys
 from fastapi import FastAPI, Request, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from astrava_broker.backend import FakeBackend
+from astrava_broker.backend import FakeBackend, WorkerBackend
 from astrava_broker.config import BrokerConfig, load_key
 from astrava_broker.contract import MAX_REQUEST_BYTES
+from astrava_broker.docker_backend import DockerBackend, load_image_lock, load_seccomp
+from astrava_broker.docker_engine import Engine
 from astrava_broker.service import BrokerService
 from astrava_broker.state import BrokerState
 
@@ -27,19 +29,33 @@ from astrava_broker.state import BrokerState
 def build_service(config: BrokerConfig) -> BrokerService:
     key = load_key(config.key_file)
     state = BrokerState(config.state_dir)
-    backend = FakeBackend(config.state_dir)
+    backend: WorkerBackend
+    if config.backend == "docker":
+        assert config.docker_socket and config.image_lock and config.seccomp_profile
+        images, seccomp_sha = load_image_lock(config.image_lock)
+        seccomp_json = load_seccomp(config.seccomp_profile, seccomp_sha)
+        backend = DockerBackend(
+            config.state_dir, Engine(config.docker_socket), images, seccomp_json
+        )
+    else:
+        backend = FakeBackend(config.state_dir)
     return BrokerService(config, key, backend, state)
 
 
 def create_app(service: BrokerService) -> FastAPI:
     @contextlib.asynccontextmanager
     async def lifespan(_: FastAPI):  # noqa: ANN202
+        # Startup reconciliation: runtime objects of this broker instance that the ledger does
+        # not know are removed before any request is served. Failure is logged, never silent.
+        with contextlib.suppress(Exception):
+            await asyncio.to_thread(service.backend.reconcile)
+
         async def loop() -> None:
             while True:
                 await asyncio.sleep(service.config.reaper_interval_s)
                 with contextlib.suppress(Exception):
                     async with service._lock:
-                        service.reap()
+                        await asyncio.to_thread(service.reap)
 
         task = asyncio.ensure_future(loop())
         try:

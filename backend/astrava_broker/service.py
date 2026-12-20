@@ -15,7 +15,13 @@ import uuid
 
 from pydantic import BaseModel
 
-from astrava_broker.backend import WorkerBackend, WorkerRecord
+from astrava_broker.backend import (
+    BackendConflict,
+    BackendRefused,
+    BackendUnavailable,
+    WorkerBackend,
+    WorkerRecord,
+)
 from astrava_broker.config import BrokerConfig
 from astrava_broker.contract import (
     TERMINAL_STATES,
@@ -121,10 +127,19 @@ class BrokerService:
             try:
                 if self.state.seen_or_record(req.envelope.nonce.lower(), now):
                     raise _Reject(ErrorCode.DENIED, "replayed request")
-                payload = self._dispatch(req, now)
+                payload = await asyncio.to_thread(self._dispatch, req, now)
             except _Reject as rej:
                 self._audit(req, rej.code, rej.message)
                 return self._reply(request_id, now, rej.code, rej.message)
+            except BackendRefused as exc:
+                self._audit(req, ErrorCode.INVALID, str(exc))
+                return self._reply(request_id, now, ErrorCode.INVALID, str(exc))
+            except BackendConflict as exc:
+                self._audit(req, ErrorCode.CONFLICT, str(exc))
+                return self._reply(request_id, now, ErrorCode.CONFLICT, str(exc))
+            except BackendUnavailable as exc:
+                self._audit(req, ErrorCode.RUNTIME_UNAVAILABLE, str(exc))
+                return self._reply(request_id, now, ErrorCode.RUNTIME_UNAVAILABLE, str(exc))
             except Exception:  # noqa: BLE001 - never leak internals to the caller
                 logger.exception("broker internal error")  # broker-local log only
                 self._audit(req, ErrorCode.INTERNAL, "internal error")
@@ -239,7 +254,7 @@ class BrokerService:
         return HealthResult(
             status="ok" if active <= self.config.max_active_workers else "degraded",
             tier=self.config.tier,  # type: ignore[arg-type]
-            backend="fake",
+            backend=self.backend.name,
             active_workers=active,
             capacity=self.config.max_active_workers,
             contract_digest=contract_digest(),
@@ -349,7 +364,7 @@ class BrokerService:
             wall_timeout_s=a.wall_timeout_s,
             job_sha256=job_sha,
             input_ref=str(a.input_ref) if a.input_ref else None,
-            worker_id=f"fake-{wid[:12]}",
+            worker_id=f"{self.backend.name}-{wid[:12]}",
             created_at=now,
         )
         self.backend.create(rec, a.job)

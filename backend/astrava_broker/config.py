@@ -46,6 +46,10 @@ class BrokerConfig:
     reaper_interval_s: float = 1.0
     created_ttl_s: float = 300.0
     ledger_retention_s: float = 600.0
+    # Docker backend only (M1.5-2b). Paths are required when backend == "docker".
+    docker_socket: Path | None = None
+    image_lock: Path | None = None
+    seccomp_profile: Path | None = None
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> "BrokerConfig":
@@ -58,12 +62,19 @@ class BrokerConfig:
             return v
 
         backend = e.get("ASTRAVA_BROKER_BACKEND", "")
-        if backend != "fake":
-            # M1.5-2a ships no real backend. Anything else fails closed.
-            raise BrokerConfigError("only ASTRAVA_BROKER_BACKEND=fake exists in M1.5-2a")
+        if backend not in ("fake", "docker"):
+            # Anything else fails closed.
+            raise BrokerConfigError("ASTRAVA_BROKER_BACKEND must be 'fake' or 'docker'")
         tier = e.get("ASTRAVA_BROKER_TIER", "A")
         if tier not in ("A", "B"):
             raise BrokerConfigError("ASTRAVA_BROKER_TIER must be A or B")
+        docker: dict = {}
+        if backend == "docker":
+            docker = {
+                "docker_socket": Path(req("DOCKER_SOCKET")),
+                "image_lock": Path(req("IMAGE_LOCK")),
+                "seccomp_profile": Path(req("SECCOMP_PROFILE")),
+            }
         return cls(
             socket_path=Path(req("SOCKET")),
             key_file=Path(req("KEY_FILE")),
@@ -73,4 +84,5 @@ class BrokerConfig:
             max_active_workers=int(e.get("ASTRAVA_BROKER_MAX_ACTIVE", "2")),
             reaper_interval_s=float(e.get("ASTRAVA_BROKER_REAPER_INTERVAL", "1.0")),
             created_ttl_s=float(e.get("ASTRAVA_BROKER_CREATED_TTL", "300")),
+            **docker,
         )

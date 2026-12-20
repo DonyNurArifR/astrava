@@ -1,7 +1,7 @@
 """Enumerated worker profiles. The ONLY place worker limits are defined (constants, not input).
 
 A caller selects a profile by name; it can never supply or raise a limit. Resource numbers are
-consumed by the Docker backend in M1.5-2b; 2a uses only ``max_wall_timeout_s``.
+consumed by the Docker backend (M1.5-2b). The fake backend uses only ``max_wall_timeout_s``.
 """
 
 from dataclasses import dataclass
@@ -43,8 +43,10 @@ PROFILES: dict[Profile, ProfileLimits] = {
         kind=WorkerKind.AGENT,
         image_alias=ImageAlias.AGENT_BASE,
         max_wall_timeout_s=1800,
-        memory_mb=2048,
-        cpus=1.0,
+        # tmpfs workspace is charged to the container's memory cgroup, so memory_mb must exceed
+        # disk_mb by the process's own footprint (design doc section 11.2: 4 GiB / 2 GiB).
+        memory_mb=4096,
+        cpus=2.0,
         pids=256,
         disk_mb=2048,
         network="none",
@@ -53,10 +55,10 @@ PROFILES: dict[Profile, ProfileLimits] = {
         kind=WorkerKind.VERIFY,
         image_alias=ImageAlias.VERIFY_BASE,
         max_wall_timeout_s=900,
-        memory_mb=1024,
-        cpus=1.0,
+        memory_mb=2048,
+        cpus=2.0,
         pids=128,
-        disk_mb=1024,
+        disk_mb=512,
         network="none",
     ),
 }

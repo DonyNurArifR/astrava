@@ -334,7 +334,7 @@ class ExportManifest(_Model):
 class HealthResult(_Model):
     status: Literal["ok", "degraded"]
     tier: Literal["A", "B"]
-    backend: Literal["fake"]  # 2b adds the real backend value; 2a ships none
+    backend: Literal["fake", "docker"]
     active_workers: int = Field(ge=0, strict=True)
     capacity: int = Field(ge=0, strict=True)
     contract_digest: Hex32

@@ -1,0 +1,77 @@
+{
+  "AttachStderr": false,
+  "AttachStdin": false,
+  "AttachStdout": false,
+  "Env": [
+    "ASTRAVA_JOB_B64=eyJhIjoxfQ=="
+  ],
+  "HostConfig": {
+    "AutoRemove": false,
+    "Binds": null,
+    "CapAdd": null,
+    "CapDrop": [
+      "ALL"
+    ],
+    "CgroupnsMode": "private",
+    "Devices": null,
+    "Dns": null,
+    "ExtraHosts": null,
+    "Init": true,
+    "IpcMode": "private",
+    "LogConfig": {
+      "Config": {
+        "max-file": "1",
+        "max-size": "1m"
+      },
+      "Type": "json-file"
+    },
+    "Memory": 4294967296,
+    "MemorySwap": 4294967296,
+    "Mounts": [
+      {
+        "Source": "astrava-v-11111111-2222-3333-4444-555555555555",
+        "Target": "/work",
+        "Type": "volume"
+      }
+    ],
+    "NanoCpus": 2000000000,
+    "NetworkMode": "none",
+    "PidsLimit": 256,
+    "PortBindings": null,
+    "Privileged": false,
+    "ReadonlyRootfs": true,
+    "RestartPolicy": {
+      "Name": "no"
+    },
+    "Runtime": "runc",
+    "SecurityOpt": [
+      "no-new-privileges:true",
+      "seccomp={\"defaultAction\":\"SCMP_ACT_ALLOW\",\"defaultErrnoRet\":1,\"architectures\":[\"SCMP_ARCH_AARCH64\",\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"acct\",\"add_key\",\"bpf\",\"clock_adjtime\",\"clock_settime\",\"delete_module\",\"finit_module\",\"fsconfig\",\"fsmount\",\"fsopen\",\"fspick\",\"init_module\",\"io_uring_enter\",\"io_uring_register\",\"io_uring_setup\",\"kcmp\",\"kexec_file_load\",\"kexec_load\",\"keyctl\",\"lookup_dcookie\",\"mknod\",\"mknodat\",\"mount\",\"move_mount\",\"open_by_handle_at\",\"open_tree\",\"perf_event_open\",\"pivot_root\",\"process_vm_readv\",\"process_vm_writev\",\"ptrace\",\"quotactl\",\"reboot\",\"request_key\",\"setns\",\"settimeofday\",\"swapoff\",\"swapon\",\"sysfs\",\"umount\",\"umount2\",\"unshare\",\"userfaultfd\",\"vhangup\",\"chroot\"],\"action\":\"SCMP_ACT_ERRNO\",\"errnoRet\":1,\"args\":[]},{\"names\":[\"clone3\"],\"action\":\"SCMP_ACT_ERRNO\",\"errnoRet\":38,\"args\":[]},{\"names\":[\"clone\"],\"action\":\"SCMP_ACT_ERRNO\",\"errnoRet\":1,\"args\":[{\"index\":0,\"value\":33554432,\"valueTwo\":33554432,\"op\":\"SCMP_CMP_MASKED_EQ\"}]},{\"names\":[\"clone\"],\"action\":\"SCMP_ACT_ERRNO\",\"errnoRet\":1,\"args\":[{\"index\":0,\"value\":67108864,\"valueTwo\":67108864,\"op\":\"SCMP_CMP_MASKED_EQ\"}]},{\"names\":[\"clone\"],\"action\":\"SCMP_ACT_ERRNO\",\"errnoRet\":1,\"args\":[{\"index\":0,\"value\":134217728,\"valueTwo\":134217728,\"op\":\"SCMP_CMP_MASKED_EQ\"}]},{\"names\":[\"clone\"],\"action\":\"SCMP_ACT_ERRNO\",\"errnoRet\":1,\"args\":[{\"index\":0,\"value\":268435456,\"valueTwo\":268435456,\"op\":\"SCMP_CMP_MASKED_EQ\"}]},{\"names\":[\"clone\"],\"action\":\"SCMP_ACT_ERRNO\",\"errnoRet\":1,\"args\":[{\"index\":0,\"value\":536870912,\"valueTwo\":536870912,\"op\":\"SCMP_CMP_MASKED_EQ\"}]},{\"names\":[\"clone\"],\"action\":\"SCMP_ACT_ERRNO\",\"errnoRet\":1,\"args\":[{\"index\":0,\"value\":1073741824,\"valueTwo\":1073741824,\"op\":\"SCMP_CMP_MASKED_EQ\"}]},{\"names\":[\"clone\"],\"action\":\"SCMP_ACT_ERRNO\",\"errnoRet\":1,\"args\":[{\"index\":0,\"value\":131072,\"valueTwo\":131072,\"op\":\"SCMP_CMP_MASKED_EQ\"}]}]}"
+    ],
+    "Tmpfs": {
+      "/tmp": "rw,noexec,nosuid,nodev,size=64m,mode=1777"
+    },
+    "Ulimits": [
+      {
+        "Hard": 1024,
+        "Name": "nofile",
+        "Soft": 1024
+      },
+      {
+        "Hard": 0,
+        "Name": "core",
+        "Soft": 0
+      }
+    ]
+  },
+  "Image": "sha256:abababababababababababababababababababababababababababababababab",
+  "Labels": {
+    "astrava.broker": "deadbeefdeadbeefdeadbeefdeadbeef",
+    "astrava.execution_id": "66666666-7777-8888-9999-000000000000",
+    "astrava.lease_epoch": "3",
+    "astrava.profile": "agent-standard",
+    "astrava.worker_run_id": "11111111-2222-3333-4444-555555555555"
+  },
+  "NetworkDisabled": true,
+  "User": "10001:10001"
+}
